@@ -4,8 +4,8 @@ Simple C library for parallel processing.
 
 ## Requirements
 
-libpthread
-cmake (if you want to build shared library)
+* libpthread
+* cmake (if you want to build shared library)
 
 ## Installation
 
@@ -32,11 +32,11 @@ Define parallel function as following:
 		char* string_param = va_arg(ap, char*);
 		int int_param = va_arg(ap, int);
 
-You can retrieve the actual thread id (0..thread count-1) in the current `run_parallel()` run.
+You can retrieve the actual thread id (`0..thread count-1`) in the current `run_parallel()` run.
 
 		printf("Launched in thread #%d of %d\n", get_thread_id(), get_thread_count());
 
-There is a default mutex shared by all threads in the current parallel rn. To access a shared resource use:
+There is a default mutex shared by all threads in the current parallel run. To access a shared resource use:
 
 		sync_start();
 		counter++;
@@ -45,4 +45,4 @@ There is a default mutex shared by all threads in the current parallel rn. To ac
 
 ## License
 
-This library is license under BSD license, see `LICENSE.txt`.
+This library is licensed under BSD license, see `LICENSE.txt`.
