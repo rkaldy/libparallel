@@ -42,3 +42,7 @@ There is a default mutex shared by all threads in the current parallel rn. To ac
 		counter++;
 		sync_end();
 	}
+
+## License
+
+This library is license under BSD license, see `LICENSE.txt`.

@@ -1,3 +1,5 @@
+libparallel – A simple C parallel processing library
+
 Copyright (c) 2012, Robert Káldy <robert@antonio.cz>
 All rights reserved.
 
