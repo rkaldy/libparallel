@@ -32,43 +32,66 @@
 
 #include <stdarg.h>
 
+#ifdef __cplusplus
+extern "C"{
+#endif
 
+
+/**
+ * Signature expected by `run_parallel()`.
+ * Each worker receives the variadic arguments as a `va_list` that must be
+ * consumed in the same order they were provided to `run_parallel()`.
+ */
 typedef void (*thread_fun_t)(va_list);
 
 
-/*
- * Get current thread ID. The thread ID is unique among threads started by run_parallel() call
- * and it's always an integer between 0 and <num_threads>.
+/**
+ * Returns the zero-based identifier of the calling worker thread.
+ *
+ * The identifier is unique for the duration of a single `run_parallel()` call
+ * and ranges between 0 and `get_thread_count() - 1`.
  */
 int get_thread_id();
 
 
-/*
- * Get number of threads in a parallel run the current thread belongs to.
+/**
+ * Returns the total number of threads participating in the current parallel run.
  */
 int get_thread_count();
 
 
-/*
- * Start synchronized section among current parallel run
+/**
+ * Acquires the implicit mutex shared by all threads spawned by the current
+ * `run_parallel()` invocation. Use this to protect short critical sections.
  */
 void sync_start();
 
 
-/*
- * End synchronized section among current parallel run
+/**
+ * Releases the mutex locked by `sync_start()`.
  */
 void sync_end();
 
 
-/*
- * Run a function parallel in <num_threads> threads. Each thread is identified by ID retrieved by get_thread_id();
+/**
+ * Launches `fun` concurrently in `num_threads` worker threads.
  *
- * @in fun			Function to be run. Takes void* as parameter and unlike pthread_create() it doesn't return anything.
- * @in num_threads	Number of threads. If zero, then creates one thread for each available CPU.
- * @in ...			Function arguments, they are passed as va_list to <fun>.
+ * @param fun         Worker routine executed by every thread. Arguments are
+ *                    exposed via the `va_list` passed to the function.
+ * @param num_threads Number of threads to create. Pass 0 to spawn one worker
+ *                    per online CPU.
+ * @param ...         Variadic arguments forwarded to every worker thread.
+ *
+ * The call returns only after every worker has finished executing. Thread
+ * identifiers and synchronization primitives exposed by this header are scoped
+ * to a single `run_parallel()` invocation and can be safely reused in the next
+ * call.
  */
 void run_parallel(thread_fun_t fun, int num_threads, ...);
 
+
+#ifdef __cplusplus
+}       // extern "C"
+#endif
 
 #endif  // PARALLEL_H

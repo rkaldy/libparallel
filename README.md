@@ -1,48 +1,71 @@
 # libparallel
 
-Simple C library for parallel processing.
+`libparallel` is a lightweight helper library that makes it straightforward to fan work out to multiple POSIX threads. It wraps the bookkeeping around thread creation, argument passing, and synchronization so you can focus on the work each thread needs to perform.
 
-## Requirements
+## Building and Installing
 
-* libpthread
-* cmake (if you want to build shared library)
+You can either include `parallel.c`/`parallel.h` directly in your project or build the shared library:
 
-## Installation
+```bash
+mkdir -p build
+cd build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake --build .
+cmake --install .   # installs to $CMAKE_INSTALL_PREFIX (default: /usr/local)
+```
 
-Either use the `parallel.h` and `parallel.c` files directly or build a shared library:
+## Running the Test Suite
 
-	cd build
-	cmake ..
-	make install
+From the `build` directory run:
 
-For unit tests, run `ctest`.
+```bash
+ctest --output-on-failure
+```
 
-## Usage
+## Quick Start
 
-	#include "parallel.h"
-	static int counter = 0;
+```c
+#include <stdio.h>
+#include "parallel.h"
 
-Launch `parallel_fun()` in 4 threads, with two parameters `"string_param"` and `42`. The parameters type and number are arbitrary. It returns when all threads have done their work.
-	
-	run_parallel(parallel_fun, 4, "string_param", 42);
+static int counter = 0;
 
-Define parallel function as following:
+void worker(va_list args) {
+    const char *label = va_arg(args, const char *);
+    int iterations = va_arg(args, int);
 
-	void parallel_fun(va_list ap) {
-		char* string_param = va_arg(ap, char*);
-		int int_param = va_arg(ap, int);
+    // Critical section shared across threads spawned by run_parallel().
+    sync_start();
+    printf("[%d/%d] %s #%d\n",
+           get_thread_id(), get_thread_count(), label, counter++);
+    sync_end();
 
-You can retrieve the actual thread id (`0..thread count-1`) in the current `run_parallel()` run.
+    // Perform the thread-specific work here.
+    (void)iterations;
+}
 
-		printf("Launched in thread #%d of %d\n", get_thread_id(), get_thread_count());
+int main(void) {
+    run_parallel(worker, 4, "job", 42);
+    return 0;
+}
+```
 
-There is a default mutex shared by all threads in the current parallel run. To access a shared resource use:
+Calling `run_parallel()` launches the supplied `worker` in the requested number of threads (four in the example). The function returns only after every thread has completed.
 
-		sync_start();
-		counter++;
-		sync_end();
-	}
+## API Overview
+
+- `void run_parallel(thread_fun_t fun, int num_threads, ...)`  
+  Starts `num_threads` worker threads (or one per CPU if `num_threads == 0`). The additional arguments are forwarded to `fun` as a `va_list`.
+
+- `int get_thread_id(void)`  
+  Returns a stable zero-based identifier scoped to the current `run_parallel()` invocation.
+
+- `int get_thread_count(void)`  
+  Returns the number of threads taking part in the current parallel run.
+
+- `void sync_start(void)` / `void sync_end(void)`  
+  Bracket a critical section guarded by a mutex shared across the threads launched in the same run. Always pair these calls to avoid deadlocks.
 
 ## License
 
-This library is licensed under BSD license, see `LICENSE.txt`.
+Distributed under the BSD license. See `LICENSE.txt` for the full text.
