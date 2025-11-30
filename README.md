@@ -2,7 +2,7 @@
 
 `libparallel` is a lightweight helper library that makes it straightforward to fan work out to multiple POSIX threads. It wraps the bookkeeping around thread creation, argument passing, and synchronization so you can focus on the work each thread needs to perform.
 
-## Building and Installing
+## Installing
 
 You can either include `parallel.c`/`parallel.h` directly in your project or build the shared library:
 
@@ -14,7 +14,7 @@ cmake --build .
 cmake --install .   # installs to $CMAKE_INSTALL_PREFIX (default: /usr/local)
 ```
 
-## Running the Test Suite
+## Running the test suite
 
 From the `build` directory run:
 
@@ -22,7 +22,7 @@ From the `build` directory run:
 ctest --output-on-failure
 ```
 
-## Quick Start
+## Usage example
 
 ```c
 #include <stdio.h>
